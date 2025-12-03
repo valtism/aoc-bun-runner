@@ -182,11 +182,6 @@ function runSolutions() {
       stderr: "inherit",
       onExit: () => {
         currentProcess = null;
-        console.log(
-          chalk.dim(
-            `\nWatching ${dayFilePath} for changes... (Ctrl+C to exit)`,
-          ),
-        );
       },
     },
   );

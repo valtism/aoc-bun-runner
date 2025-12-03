@@ -130,11 +130,17 @@ async function submitAnswer(
     partResult.attempts.push(answer);
     await saveResults(results);
   } else if (html.includes("You gave an answer too recently")) {
-    const match = html.match(/You have (\d+)s left to wait/);
+    const match = html.match(/You have (?:(\d+)m )?(\d+)s left to wait/);
+    const minutes = match?.[1];
+    const seconds = match?.[2];
+    let waitTime = "some time";
+    if (minutes && seconds) {
+      waitTime = `${minutes}m ${seconds}s`;
+    } else if (seconds) {
+      waitTime = `${seconds}s`;
+    }
     console.log(
-      chalk.yellow(
-        `⏳ Rate limited. Wait ${match?.[1] ?? "some time"}s before submitting again.`,
-      ),
+      chalk.yellow(`⏳ Rate limited. Wait ${waitTime} before submitting again.`),
     );
   } else if (html.includes("Did you already complete it")) {
     console.log(chalk.yellow("⚠ Already completed this part"));
@@ -154,31 +160,30 @@ function promptForSubmit(
   solutionResults: SolutionResult[],
 ) {
   if (solutionResults.length === 0) {
-    rl.close();
+    rl.question("", () => {
+      promptForSubmit(rl, solutionResults);
+    });
     return;
   }
 
   const options = solutionResults.map((r) => r.part).join("/");
-  rl.question(
-    chalk.cyan(`\nSubmit answer? [${options}/n]: `),
-    async (input) => {
-      const choice = input.trim().toLowerCase();
-      if (choice === "n" || choice === "") {
-        rl.close();
-        return;
-      }
-
-      const partNum = parseInt(choice);
-      const result = solutionResults.find((r) => r.part === partNum);
-      if (result) {
-        await submitAnswer(result.part, result.answer, result.timeMs);
-      } else {
-        console.log(chalk.red("Invalid choice"));
-      }
-
+  rl.question(chalk.cyan(`\nSubmit answer? [${options}]: `), async (input) => {
+    const choice = input.trim().toLowerCase();
+    if (choice === "") {
       promptForSubmit(rl, solutionResults);
-    },
-  );
+      return;
+    }
+
+    const partNum = parseInt(choice);
+    const result = solutionResults.find((r) => r.part === partNum);
+    if (result) {
+      await submitAnswer(result.part, result.answer, result.timeMs);
+    } else {
+      console.log(chalk.red("Invalid choice"));
+    }
+
+    promptForSubmit(rl, solutionResults);
+  });
 }
 
 // Main execution
@@ -233,13 +238,11 @@ try {
     console.log();
   }
 
-  if (solutionResults.length > 0) {
-    const rl = readline.createInterface({
-      input: process.stdin,
-      output: process.stdout,
-    });
-    promptForSubmit(rl, solutionResults);
-  }
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  promptForSubmit(rl, solutionResults);
 } catch (error) {
   console.error(chalk.red("Error running solutions:"), error);
 }
