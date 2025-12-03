@@ -1,3 +1,4 @@
+import type { Subprocess } from "bun";
 import { watch } from "fs";
 
 const dayNum = Number(Bun.argv[2]);
@@ -56,64 +57,39 @@ if (!(await file.exists())) {
 // Read the puzzle input
 const puzzleInput = await inputFile.text();
 
-type Test = { input: string; expected: unknown };
-type Part = { tests: Test[]; solution: (input: string) => unknown };
-type Run = { part1: Part; part2: Part; onlyTests: boolean };
+let currentProcess: Subprocess | null = null;
 
-async function runSolutions() {
+function runSolutions() {
+  // Kill any existing process
+  if (currentProcess) {
+    currentProcess.kill();
+    currentProcess = null;
+  }
+
   console.clear();
   console.log(`\n${"=".repeat(50)}`);
   console.log(`Running Day ${dayNum}`);
   console.log(`${"=".repeat(50)}\n`);
 
-  try {
-    // Use a cache-busting query to force re-import
-    const module = await import(`./${dayFilePath}?t=${Date.now()}`);
-    const run: Run = module.run;
-
-    for (const partName of ["part1", "part2"] as const) {
-      const part = run[partName];
-      console.log(`--- ${partName.toUpperCase()} ---`);
-
-      // Run tests
-      let allTestsPassed = true;
-      if (part.tests.length > 0) {
-        for (let i = 0; i < part.tests.length; i++) {
-          const test = part.tests[i]!;
-          const result = part.solution(test.input);
-          const passed = result === test.expected;
-          if (passed) {
-            console.log(`  Test ${i + 1}: ✓ Passed`);
-          } else {
-            console.log(`  Test ${i + 1}: ✗ Failed`);
-            console.log(`    Expected: ${test.expected}`);
-            console.log(`    Got: ${result}`);
-            allTestsPassed = false;
-          }
-        }
-      } else {
-        console.log("  No tests defined");
-      }
-
-      // Run solution on puzzle input (unless onlyTests is true)
-      if (!run.onlyTests) {
-        const start = performance.now();
-        const result = part.solution(puzzleInput);
-        const elapsed = (performance.now() - start).toFixed(2);
-        console.log(`  Result: ${result} (${elapsed}ms)`);
-      }
-      console.log();
-    }
-  } catch (error) {
-    console.error("Error running solutions:", error);
-  }
+  // Spawn a subprocess to run the solutions
+  currentProcess = Bun.spawn(
+    ["bun", "run", "solution-runner.ts", dayFilePath, puzzleInput],
+    {
+      stdout: "inherit",
+      stderr: "inherit",
+      onExit: () => {
+        currentProcess = null;
+        console.log(
+          `\nWatching ${dayFilePath} for changes... (Ctrl+C to exit)`,
+        );
+      },
+    },
+  );
 }
 
 // Initial run
-await runSolutions();
+runSolutions();
 
-console.log(`Watching ${dayFilePath} for changes... (Ctrl+C to exit)\n`);
-
-watch(dayFilePath, async () => {
-  await runSolutions();
+watch(dayFilePath, () => {
+  runSolutions();
 });
