@@ -74,8 +74,9 @@ function runSolutions() {
 
   // Spawn a subprocess to run the solutions
   currentProcess = Bun.spawn(
-    ["bun", "run", "solution-runner.ts", dayFilePath, puzzleInput],
+    ["bun", "run", "solution-runner.ts", dayFilePath, puzzleInput, String(dayNum)],
     {
+      stdin: "inherit",
       stdout: "inherit",
       stderr: "inherit",
       onExit: () => {
