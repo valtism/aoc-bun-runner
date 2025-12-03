@@ -177,7 +177,7 @@ function runSolutions() {
       String(dayNum),
     ],
     {
-      stdin: "inherit",
+      stdin: "pipe",
       stdout: "inherit",
       stderr: "inherit",
       onExit: () => {
@@ -186,6 +186,14 @@ function runSolutions() {
     },
   );
 }
+
+// Forward stdin to subprocess
+process.stdin.resume();
+process.stdin.on("data", (data) => {
+  if (currentProcess?.stdin && typeof currentProcess.stdin === "object") {
+    currentProcess.stdin.write(data);
+  }
+});
 
 // Initial run
 runSolutions();

@@ -30,6 +30,7 @@ export async function selectFromList<T>(
 
     const cleanup = () => {
       process.stdin.setRawMode(false);
+      process.stdin.pause();
       process.stdin.removeAllListeners("data");
       process.stdout.write("\x1b[?25h"); // Show cursor
     };

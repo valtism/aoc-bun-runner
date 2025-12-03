@@ -140,7 +140,9 @@ async function submitAnswer(
       waitTime = `${seconds}s`;
     }
     console.log(
-      chalk.yellow(`⏳ Rate limited. Wait ${waitTime} before submitting again.`),
+      chalk.yellow(
+        `⏳ Rate limited. Wait ${waitTime} before submitting again.`,
+      ),
     );
   } else if (html.includes("Did you already complete it")) {
     console.log(chalk.yellow("⚠ Already completed this part"));
