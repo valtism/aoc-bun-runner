@@ -1,6 +1,8 @@
 # Advent of Code Runner
 
-A runner for Advent of Code challenges. To get started, simply run:
+A runner for Advent of Code challenges. To get started, add your session token `AOC_SESSION_KEY` to the `.env` file. You can find this in your browser's cookies after logging into the Advent of Code website.
+
+Then, simply run:
 
 ```bash
 bun run start
