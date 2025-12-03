@@ -152,7 +152,7 @@ if (!(await dayFile.exists())) {
   console.log(`${dayFilePath} already exists.`);
 }
 
-const puzzleInput = await inputFile.text();
+const puzzleInput = await Bun.file(inputFilePath).text();
 
 let currentProcess: Subprocess | null = null;
 
