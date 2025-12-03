@@ -1,4 +1,5 @@
 import type { Subprocess } from "bun";
+import chalk from "chalk";
 import { watch } from "fs";
 
 const dayNum = Number(Bun.argv[2]);
@@ -67,9 +68,9 @@ function runSolutions() {
   }
 
   console.clear();
-  console.log(`\n${"=".repeat(50)}`);
-  console.log(`Running Day ${dayNum}`);
-  console.log(`${"=".repeat(50)}\n`);
+  console.log(`\n${chalk.cyan.bold("-".repeat(32))}`);
+  console.log(chalk.cyan.bold(`  Advent of Code 2025 - Day ${dayNum}`));
+  console.log(`${chalk.cyan.bold("-".repeat(32))}\n`);
 
   // Spawn a subprocess to run the solutions
   currentProcess = Bun.spawn(
@@ -80,7 +81,7 @@ function runSolutions() {
       onExit: () => {
         currentProcess = null;
         console.log(
-          `\nWatching ${dayFilePath} for changes... (Ctrl+C to exit)`,
+          chalk.dim(`\nWatching ${dayFilePath} for changes... (Ctrl+C to exit)`),
         );
       },
     },
