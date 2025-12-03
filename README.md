@@ -1,15 +1,13 @@
-# aoc25
+# Advent of Code Runner
 
-To install dependencies:
-
-```bash
-bun install
-```
-
-To run:
+A runner for Advent of Code challenges. To get started, simply run:
 
 ```bash
-bun run index.js
+bun run start
 ```
 
-This project was created using `bun init` in bun v1.3.1. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+You will need to have Bun installed on your system. If you don't have it installed, you can download it from [here](https://bun.sh/).
+
+---
+
+This utility will automatically download the input data for each day and run the corresponding solution in a watch mode.
