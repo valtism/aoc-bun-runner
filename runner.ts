@@ -4,6 +4,53 @@ import { watch } from "fs";
 import { selectFromList } from "./cli";
 
 const resultsPath = "results.json";
+const envPath = ".env";
+
+async function getSessionKey(): Promise<string> {
+  const envFile = Bun.file(envPath);
+
+  // Check if .env exists and has the session key
+  if (await envFile.exists()) {
+    const content = await envFile.text();
+    const match = content.match(/^AOC_SESSION_KEY=(.+)$/m);
+    if (match && match[1]) {
+      return match[1];
+    }
+  }
+
+  // Prompt user for session key
+  console.log(chalk.yellow("\n🎄 AOC Session Key Required\n"));
+  console.log(
+    "To download puzzle inputs, you need your Advent of Code session cookie.\n",
+  );
+  console.log(chalk.cyan("How to get your session key:"));
+  console.log("  1. Go to https://adventofcode.com and log in");
+  console.log("  2. Open your browser's Developer Tools (F12)");
+  console.log("  3. Go to Application → Cookies → https://adventofcode.com");
+  console.log("  4. Find the cookie named 'session' and copy its value\n");
+
+  process.stdout.write(chalk.green("Paste your session key: "));
+
+  const sessionKey = await new Promise<string>((resolve) => {
+    process.stdin.resume();
+    process.stdin.once("data", (data) => {
+      resolve(data.toString().trim());
+    });
+  });
+
+  if (!sessionKey) {
+    console.error(chalk.red("\nNo session key provided. Exiting."));
+    process.exit(1);
+  }
+
+  // Save to .env file
+  const envContent = `AOC_SESSION_KEY=${sessionKey}\n`;
+  await Bun.write(envPath, envContent);
+  console.log(chalk.green(`\n✓ Session key saved to ${envPath}\n`));
+
+  return sessionKey;
+}
+
 const aocStartYear = 2015;
 
 type PartResult = {
@@ -104,6 +151,9 @@ async function selectDay(results: Results): Promise<number> {
   return day;
 }
 
+// Get session key upfront (before any interactive prompts that might conflict)
+const sessionKey = await getSessionKey();
+
 const results = await getOrCreateResults();
 const aocYear = results.year;
 const dayNum = await selectDay(results);
@@ -118,12 +168,6 @@ const inputFilePath = `src/day${dayStr}-input.txt`;
 // Fetch puzzle input if it doesn't exist
 const inputFile = Bun.file(inputFilePath);
 if (!(await inputFile.exists())) {
-  const sessionKey = Bun.env.AOC_SESSION_KEY;
-  if (!sessionKey) {
-    console.error("AOC_SESSION_KEY not found in environment variables.");
-    process.exit(1);
-  }
-
   const response = await fetch(
     `https://adventofcode.com/${aocYear}/day/${dayNum}/input`,
     { headers: { Cookie: `session=${sessionKey}` } },
@@ -175,6 +219,7 @@ function runSolutions() {
       dayFilePath,
       puzzleInput,
       String(dayNum),
+      sessionKey,
     ],
     {
       stdin: "pipe",

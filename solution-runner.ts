@@ -4,9 +4,9 @@
 import chalk from "chalk";
 import * as readline from "readline";
 
-const [dayFilePath, puzzleInput, dayNum] = Bun.argv.slice(2);
+const [dayFilePath, puzzleInput, dayNum, sessionKey] = Bun.argv.slice(2);
 
-if (!dayFilePath || !puzzleInput || !dayNum) {
+if (!dayFilePath || !puzzleInput || !dayNum || !sessionKey) {
   console.error("Missing arguments");
   process.exit(1);
 }
@@ -89,12 +89,6 @@ async function submitAnswer(
     console.log(
       chalk.yellow(`\n⚠ Already tried "${answer}" - it was incorrect`),
     );
-    return;
-  }
-
-  const sessionKey = Bun.env.AOC_SESSION_KEY;
-  if (!sessionKey) {
-    console.error(chalk.red("AOC_SESSION_KEY not found"));
     return;
   }
 
