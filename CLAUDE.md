@@ -4,6 +4,22 @@ globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
 alwaysApply: false
 ---
 
+# AOC Bun Runner
+
+An Advent of Code runner built with Bun. Automates downloading puzzle inputs, running solutions with hot reload, and submitting answers.
+
+**Key files:**
+- `runner.ts` - Main entry point. Handles year/day selection, downloads inputs, spawns solution runner with watch mode
+- `solution-runner.ts` - Runs tests and solutions, handles answer submission and rate limiting
+- `template.ts` - Boilerplate for new day solutions with test structure
+- `cli.ts` - Interactive menu for selecting year/day with completion status
+- `src/` - Day solution files (`day01.ts`) and inputs (`day01-input.txt`)
+- `results.json` - Tracks solved puzzles and incorrect attempts
+
+Run with `bun run start`. Requires AOC session token in `.env`.
+
+---
+
 Default to using Bun instead of Node.js.
 
 - Use `bun <file>` instead of `node <file>` or `ts-node <file>`
